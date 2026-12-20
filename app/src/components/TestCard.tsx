@@ -42,6 +42,7 @@ export function TestCard({ test, child, showChild, fullDate, onOpen }: Props) {
         <div className="card-tags">
           {test.status === 'done' ? <span className="tag tag-done">{STATUS_LABELS.done}</span> : null}
           {test.needsDetails ? <span className="tag tag-missing">חסרים פרטים</span> : null}
+          {test.possibleDuplicateOf ? <span className="tag tag-warn">ייתכן כפילות</span> : null}
           <ValidityTag test={test} />
         </div>
       </div>

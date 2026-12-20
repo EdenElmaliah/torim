@@ -15,6 +15,11 @@ export interface DataStore {
 
   saveFile(file: StoredFile): Promise<void>
   getFile(id: Id): Promise<StoredFile | undefined>
+  listFiles(): Promise<StoredFile[]>
+
+  /** Small key/value settings kept on the device (e.g. the API key). */
+  getSetting(key: string): Promise<string | undefined>
+  setSetting(key: string, value: string | undefined): Promise<void>
 }
 
 export function newId(): Id {

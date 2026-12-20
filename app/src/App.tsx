@@ -4,11 +4,12 @@ import { Timeline } from './components/Timeline'
 import { TestForm } from './components/TestForm'
 import { Settings } from './components/Settings'
 import { AgeStrip } from './components/AgeStrip'
+import { Upload } from './components/Upload'
 
-type Screen = { kind: 'home' } | { kind: 'edit'; id?: string } | { kind: 'settings' }
+type Screen = { kind: 'home' } | { kind: 'edit'; id?: string } | { kind: 'settings' } | { kind: 'upload' }
 
 export default function App() {
-  const { children, tests, loaded, saveTest, deleteTest, saveChild } = useData()
+  const { children, tests, files, apiKey, loaded, saveTest, deleteTest, saveChild, saveDocument, setApiKey } = useData()
   const [screen, setScreen] = useState<Screen>({ kind: 'home' })
   const [filter, setFilter] = useState<string>('all')
   const home = () => setScreen({ kind: 'home' })
@@ -22,6 +23,8 @@ export default function App() {
         key={screen.id ?? 'new'}
         initial={initial}
         kids={children}
+        tests={tests}
+        files={files}
         defaultChildId={filter !== 'all' ? filter : undefined}
         onCancel={home}
         onSave={async (t) => {
@@ -41,7 +44,22 @@ export default function App() {
   }
 
   if (screen.kind === 'settings') {
-    return <Settings kids={children} onSaveChild={saveChild} onClose={home} />
+    return <Settings kids={children} onSaveChild={saveChild} apiKey={apiKey} onSaveApiKey={setApiKey} onClose={home} />
+  }
+
+  if (screen.kind === 'upload') {
+    return (
+      <Upload
+        kids={children}
+        tests={tests}
+        files={files}
+        apiKey={apiKey}
+        defaultChildId={filter !== 'all' ? filter : undefined}
+        onSave={saveDocument}
+        onOpenSettings={() => setScreen({ kind: 'settings' })}
+        onClose={home}
+      />
+    )
   }
 
   const visible = filter === 'all' ? tests : tests.filter((t) => t.childId === filter)
@@ -75,9 +93,14 @@ export default function App() {
       <main>
         <Timeline tests={visible} kids={children} onOpen={(id) => setScreen({ kind: 'edit', id })} />
       </main>
-      <button className="fab" onClick={() => setScreen({ kind: 'edit' })}>
-        + הוספה
-      </button>
+      <div className="fab-row">
+        <button className="fab" onClick={() => setScreen({ kind: 'upload' })}>
+          העלאת מכתב
+        </button>
+        <button className="fab fab-secondary" onClick={() => setScreen({ kind: 'edit' })}>
+          + ידני
+        </button>
+      </div>
     </div>
   )
 }

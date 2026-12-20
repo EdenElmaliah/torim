@@ -53,7 +53,7 @@ export function Timeline({ tests, kids: children, onOpen }: Props) {
     return (
       <div className="empty">
         <p>עדיין אין בדיקות או תורים.</p>
-        <p>לחצו על ״הוספה״ כדי להוסיף את הראשון.</p>
+        <p>אפשר להעלות מכתב הפניה או שחרור, או להוסיף בדיקה ידנית.</p>
       </div>
     )
   }
