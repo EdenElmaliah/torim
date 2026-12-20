@@ -31,6 +31,7 @@ export default function App() {
           await saveTest(t)
           home()
         }}
+        onSaveOther={saveTest}
         onDelete={
           initial
             ? async () => {

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { Appointment, Child, MedicalTest, StoredFile, TestStatus } from '../data/types'
 import { DOC_KIND_LABELS, STATUS_LABELS } from '../data/types'
 import { DocViewer } from './DocViewer'
+import { CopyAppointment } from './CopyAppointment'
 import { newId } from '../data/store'
 
 interface Props {
@@ -12,13 +13,15 @@ interface Props {
   files: StoredFile[]
   defaultChildId?: string
   onSave: (t: MedicalTest) => void
+  /** Saves another test without leaving this form (used to copy an appointment to the other child). */
+  onSaveOther: (t: MedicalTest) => Promise<void>
   onDelete?: () => void
   onCancel: () => void
 }
 
 const EMPTY_APPT: Appointment = { date: '', time: '', place: '', address: '' }
 
-export function TestForm({ initial, kids: children, tests, files, defaultChildId, onSave, onDelete, onCancel }: Props) {
+export function TestForm({ initial, kids: children, tests, files, defaultChildId, onSave, onSaveOther, onDelete, onCancel }: Props) {
   const [t, setT] = useState<MedicalTest>(
     () =>
       initial ?? {
@@ -167,6 +170,7 @@ export function TestForm({ initial, kids: children, tests, files, defaultChildId
             <Field label="כתובת">
               <input value={appt.address ?? ''} onChange={(e) => setA('address', e.target.value)} />
             </Field>
+            <CopyAppointment test={t} appt={appt} kids={children} tests={tests} onSaveOther={onSaveOther} />
             <button type="button" className="link danger" onClick={() => setShowAppt(false)}>
               הסרת התור
             </button>
