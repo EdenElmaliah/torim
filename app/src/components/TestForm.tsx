@@ -1,11 +1,15 @@
 import { useState, type ReactNode } from 'react'
-import type { Appointment, Child, MedicalTest, TestStatus } from '../data/types'
-import { STATUS_LABELS } from '../data/types'
+import type { Appointment, Child, MedicalTest, StoredFile, TestStatus } from '../data/types'
+import { DOC_KIND_LABELS, STATUS_LABELS } from '../data/types'
+import { DocViewer } from './DocViewer'
 import { newId } from '../data/store'
 
 interface Props {
   initial?: MedicalTest
   kids: Child[]
+  /** All tests, to name a possible duplicate. */
+  tests: MedicalTest[]
+  files: StoredFile[]
   defaultChildId?: string
   onSave: (t: MedicalTest) => void
   onDelete?: () => void
@@ -14,7 +18,7 @@ interface Props {
 
 const EMPTY_APPT: Appointment = { date: '', time: '', place: '', address: '' }
 
-export function TestForm({ initial, kids: children, defaultChildId, onSave, onDelete, onCancel }: Props) {
+export function TestForm({ initial, kids: children, tests, files, defaultChildId, onSave, onDelete, onCancel }: Props) {
   const [t, setT] = useState<MedicalTest>(
     () =>
       initial ?? {
@@ -32,6 +36,9 @@ export function TestForm({ initial, kids: children, defaultChildId, onSave, onDe
   const [showAppt, setShowAppt] = useState(Boolean(initial?.appointment))
   const [error, setError] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [viewing, setViewing] = useState(false)
+  const sourceFile = t.sourceFileId ? files.find((f) => f.id === t.sourceFileId) : undefined
+  const dupOf = t.possibleDuplicateOf ? tests.find((x) => x.id === t.possibleDuplicateOf) : undefined
 
   const set = <K extends keyof MedicalTest>(k: K, v: MedicalTest[K]) => setT((p) => ({ ...p, [k]: v }))
   const setA = <K extends keyof Appointment>(k: K, v: Appointment[K]) => setAppt((p) => ({ ...p, [k]: v }))
@@ -48,6 +55,8 @@ export function TestForm({ initial, kids: children, defaultChildId, onSave, onDe
     onSave({ ...clean(t), name: t.name.trim(), status, appointment })
   }
 
+  if (viewing && sourceFile) return <DocViewer file={sourceFile} quote={t.sourceQuote} onClose={() => setViewing(false)} />
+
   return (
     <form className="form" onSubmit={submit}>
       <header className="form-head">
@@ -61,7 +70,26 @@ export function TestForm({ initial, kids: children, defaultChildId, onSave, onDe
       </header>
 
       {initial?.needsDetails ? (
-        <div className="notice">חסרים פרטים חשובים. אפשר להשלים ולסמן שהכול בסדר.</div>
+        <div className="notice">
+          חסרים פרטים חשובים. אפשר להשלים ולסמן שהכול בסדר.
+          {initial.missingNotes?.length ? (
+            <ul>
+              {initial.missingNotes.map((n, i) => (
+                <li key={i}>{n}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
+      {initial?.possibleDuplicateOf && t.possibleDuplicateOf ? (
+        <div className="notice">
+          ייתכן שזו אותה בדיקה כמו ״{dupOf?.name ?? 'בדיקה שנמחקה'}״ שכבר קיימת. אם כן, אפשר למחוק אחת מהן.
+          <label className="check">
+            <input type="checkbox" checked={false} onChange={() => set('possibleDuplicateOf', undefined)} />
+            זו בדיקה נפרדת
+          </label>
+        </div>
       ) : null}
 
       {children.length > 1 ? (
@@ -154,6 +182,11 @@ export function TestForm({ initial, kids: children, defaultChildId, onSave, onDe
         <Field label="מתוך המסמך">
           <blockquote>{t.sourceQuote}</blockquote>
         </Field>
+      ) : null}
+      {sourceFile ? (
+        <button type="button" className="secondary" onClick={() => setViewing(true)}>
+          הצגת המסמך המקורי ({DOC_KIND_LABELS[sourceFile.kind]})
+        </button>
       ) : null}
 
       {initial?.needsDetails ? (

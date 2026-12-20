@@ -45,19 +45,46 @@ export interface MedicalTest {
   sourceFileId?: Id
   sourceQuote?: string
   needsDetails: boolean
+  /** What extraction found missing or unclear, in Hebrew. */
+  missingNotes?: string[]
+  /** Set when an item from a document looks like an existing test. Flag only, never merged. */
+  possibleDuplicateOf?: Id
   appointment?: Appointment
   createdAt: string
   updatedAt: string
 }
 
-/** An uploaded referral or discharge letter, kept as the original blob. */
-export interface StoredFile {
-  id: Id
+export type DocKind = 'referral' | 'discharge' | 'unknown'
+
+export interface FilePage {
   name: string
   mimeType: string
-  kind: 'referral' | 'discharge' | 'unknown'
+  /** The original file as picked on the device, unchanged. */
   blob: Blob
+}
+
+/**
+ * An uploaded referral or discharge letter. One letter can be several photos
+ * (or one PDF); the originals are kept in `pages`, in order.
+ */
+export interface StoredFile {
+  id: Id
+  childId: Id
+  /** What the user chose at upload, or what extraction detected when they left it on auto. */
+  kind: DocKind
+  pages: FilePage[]
+  /** YYYY-MM-DD, from the letter or entered at upload. */
+  documentDate?: string
+  issuer?: string
+  /** Notes from extraction about the whole document. */
+  warnings?: string[]
   uploadedAt: string
+}
+
+export const DOC_KIND_LABELS: Record<DocKind, string> = {
+  referral: 'מכתב הפניה',
+  discharge: 'מכתב שחרור',
+  unknown: 'מסמך',
 }
 
 export const STATUS_LABELS: Record<TestStatus, string> = {

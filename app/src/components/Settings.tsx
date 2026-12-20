@@ -4,6 +4,8 @@ import type { Child } from '../data/types'
 interface Props {
   kids: Child[]
   onSaveChild: (c: Child) => void
+  apiKey: string
+  onSaveApiKey: (key: string) => void
   onClose: () => void
 }
 
@@ -21,7 +23,8 @@ function num(s: string, max: number): number | undefined {
   return Number.isFinite(n) && n >= 0 && n <= max ? n : undefined
 }
 
-export function Settings({ kids: children, onSaveChild, onClose }: Props) {
+export function Settings({ kids: children, onSaveChild, apiKey, onSaveApiKey, onClose }: Props) {
+  const [key, setKey] = useState(apiKey)
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(children.map((c) => [c.id, toDraft(c)])),
   )
@@ -39,6 +42,7 @@ export function Settings({ kids: children, onSaveChild, onClose }: Props) {
       }
       if (JSON.stringify(next) !== JSON.stringify(c)) onSaveChild(next)
     }
+    if (key.trim() !== apiKey) onSaveApiKey(key)
     onClose()
   }
 
@@ -92,6 +96,25 @@ export function Settings({ kids: children, onSaveChild, onClose }: Props) {
           </section>
         )
       })}
+      <section className="kid">
+        <h2>קריאת מכתבים</h2>
+        <label className="field">
+          <span>מפתח API של Claude</span>
+          <input
+            type="password"
+            dir="ltr"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            placeholder="sk-ant-..."
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+          />
+        </label>
+        <p className="hint">
+          נשמר רק במכשיר הזה. משמש רק לשליחת מכתבים ל-Claude כדי לחלץ מהם בדיקות. יוצרים מפתח ב-console.anthropic.com.
+        </p>
+      </section>
       <p className="muted">כל המידע נשמר רק במכשיר הזה.</p>
     </div>
   )
